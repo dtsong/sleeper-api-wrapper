@@ -39,16 +39,16 @@ class Players(BaseApi):
 		self.sport = sport
 		self._base_url = "https://api.sleeper.app/v1/players/{}".format(self.sport)
 
-	def get_all_players(self, active: str = "", position: str = "") -> dict:
+	def get_all_players(self, active: bool = False, position: str = "") -> dict:
 		"""Gets players from Sleeper.
 
 		Retrieves data pertaining to each player in the Sleeper, including
 		positions, biographical data, height / weight, team, and more.
 
 		Args:
-		  active: str
-		    Set to true to only return active players; any other value is 
-		    ignored - optional.
+		  active: bool
+		    Set to True to only return active players or False to return
+		    all players in Sleeper's database.
 		  position: str
 		    Only return players whose fantasy positions include this position,
 		    such as QB - optional. Possible positions checked against what
@@ -66,23 +66,23 @@ class Players(BaseApi):
 		logger.info(message)
 
 		params = {}
-		if active == "true":
+		if active:
 			params["active"] = "true"
 		else:
-			active = ""
+			params["active"] = ""
 
 		if position != "":
 			if self.sport == "nfl" and position not in NFL_POSITIONS:
-				raise ValueError(f"Not a valid position for the {self.sport}. Please choose from {', '.join(NFL_POSITIONS)}")
+				raise ValueError(f"Not a valid position for the {self.sport.upper()}. Please choose from {', '.join(NFL_POSITIONS)}")
 			elif self.sport == "nba" and position not in NBA_POSITIONS:
-				raise ValueError(f"Not a valid position for the {self.sport}. Please choose from {', '.join(NBA_POSITIONS)}")
+				raise ValueError(f"Not a valid position for the {self.sport.upper()}. Please choose from {', '.join(NBA_POSITIONS)}")
 			elif self.sport == "mlb" and position not in MLB_POSITIONS:
-				raise ValueError(f"Not a valid position for the {self.sport}. Please choose from {', '.join(MLB_POSITIONS)}")
+				raise ValueError(f"Not a valid position for the {self.sport.upper()}. Please choose from {', '.join(MLB_POSITIONS)}")
 			elif self.sport == "lcs" and position not in LCS_POSITIONS:
-				raise ValueError(f"Not a valid position for the {self.sport}. Please choose from {', '.join(LCS_POSITIONS)}")
+				raise ValueError(f"Not a valid position for the {self.sport.upper()}. Please choose from {', '.join(LCS_POSITIONS)}")
 			params["position"] = position
 
-		return self._call("https://api.sleeper.app/v1/players/{}".format(sport), params=params)
+		return self._call(self._base_url, params=params)
 
 	def get_trending_players(self, sport: str, add_drop: str = "add", hours: int = 24, limit: int = 25) -> list:
 		"""Gets trending players from Sleeper.
