@@ -112,7 +112,7 @@ class League(BaseApi):
 		    List of user IDs for the league.
 
 		Returns:
-		  List of tuples (team_name, wins, losses, points) sorted by wins in
+		  List of tuples (team_name, wins, losses, points, owner_id) sorted by wins in
 		  descending order.
 		"""
 		users_dict = self.map_users_to_team_name(users)
@@ -124,16 +124,16 @@ class League(BaseApi):
 			name = roster["owner_id"]
 			losses = roster["settings"]["losses"]
 			if name is not None:
-				roster_tuple = (wins, losses, points, users_dict[name])
+				roster_tuple = (wins, losses, points, users_dict[name], name)
 			else:
-				roster_tuple = (wins, losses, points, None)
+				roster_tuple = (wins, losses, points, None, name)
 			roster_standings_list.append(roster_tuple)
 
 		roster_standings_list.sort(reverse = 1)
 
 		clean_standings_list = []
 		for item in roster_standings_list:
-			clean_standings_list.append((item[3], str(item[0]), str(item[1]), str(item[2])))
+			clean_standings_list.append((item[3], str(item[0]), str(item[1]), str(item[2]), item[4]))
 		
 		return clean_standings_list
 
